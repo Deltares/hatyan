@@ -3,10 +3,6 @@
 Tidal analysis and prediction tool of Rijkswaterstaat
 """
 
-__author__ = """Jelmer Veenstra"""
-__email__ = "jelmer.veenstra@deltares.nl"
-__version__ = "2.14.1"
-
 from hatyan.analysis_prediction import *
 from hatyan.astrog import *
 from hatyan.components import *
@@ -15,3 +11,11 @@ from hatyan.ddlpy_helpers import *
 from hatyan.hatyan_core import *
 from hatyan.timeseries import *
 from hatyan.utils import close
+from importlib.metadata import PackageNotFoundError, version
+
+
+try:
+    __version__ = version(__name__)
+except PackageNotFoundError:
+    # Package is not installed
+    __version__ = "unknown"
