@@ -15,7 +15,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 
 try:
-    __version__ = version(__name__)
-except PackageNotFoundError:
-    # Package is not installed
+    __version__ = version("hatyan")
+except PackageNotFoundError:  # pragma: no cover
+    # Only when importing directly from source without installation
     __version__ = "unknown"
