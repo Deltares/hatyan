@@ -67,14 +67,13 @@ pixi run docs-build
 
 - make sure the `main` branch is up to date (check pytest warnings, important issues solved, all pullrequests and branches closed)
 - create and checkout branch for release
-- update the versionnumber in `__init__.py` and `CITATION.cff`
+- update the versionnumber `pixi run cz bump --increment minor` (this also creates a git tag, e.g. `v0.11.0`)
 - update `docs/whats-new.md` with a version+date header for this release (also preserve the UNRELEASED header for future PR's)
-- run local testbank with `pixi run test`
+- run local testbank with `pixi run test -m "not acceptance"`
 - local check with: `pixi run python -m build` and `pixi run twine check dist/*` ([does not work on WCF](https://github.com/pypa/setuptools/issues/4133))
 - commit+push to branch and merge PR
-- copy the hatyan version from [pyproject.toml](https://github.com/Deltares/hatyan/blob/main/pyproject.toml) (e.g. `0.11.0`)
 - create a [new release](https://github.com/Deltares/hatyan/releases/new)
-- click `choose a tag` and type v+versionnumber (e.g. `v0.11.0`), click `create new tag: v0.11.0 on publish`
+- click `choose a tag` and select the latest tag
 - set the release title to the tagname (e.g. `v0.11.0`)
 - click `Generate release notes` and replace the `What's Changed` info by a tagged link to `docs/whats-new.md`
 - if all is set, click `Publish release`
