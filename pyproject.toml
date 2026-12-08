@@ -19,8 +19,7 @@ dependencies = [
 	#matplotlib>=3.9.0 supports numpy 2
 	"matplotlib>=3.9.0",
 	#pandas>=2.2.2 supports numpy 2
-	#TODO: pandas 3.1 gives many additional Pandas4Warnings, fix in https://github.com/Deltares/hatyan/issues/475
-	"pandas>=2.2.2,<3.1",
+	"pandas>=2.2.2",
 	#netcdf4>=1.7.5 resolves the numpy 2.5 setting shape warning
 	"netcdf4>=1.7.5",
 	#pyproj>=3.4.0 is the first version to support Python 3.11
@@ -90,6 +89,9 @@ python_files = "test_*.py"
 addopts = "-v --tb=short --durations=0"
 filterwarnings = [
 	"error",
+	# silenced pandas.errors.Pandas4Warning, added in https://github.com/Deltares/hatyan/issues/475
+	# inferred_freq is used in one location and str/BaseOffset should not matter here. Can be removed when using pandas>=3.1
+	"ignore:A future version of pandas will return a BaseOffset object instead of a string from inferred_freq:DeprecationWarning",
 	"ignore::UserWarning",
 	]
 markers = [
