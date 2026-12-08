@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hatyan"
-dynamic = ["version"]
+version = "2.14.1"
 maintainers = [{ name = "Jelmer Veenstra", email = "jelmer.veenstra@deltares.nl" }]
 description = "Tidal analysis and prediction tool of Rijkswaterstaat"
 readme = "README.md"
@@ -54,6 +54,7 @@ Issues = "https://github.com/deltares/hatyan/issues"
 
 [project.optional-dependencies]
 dev = [
+    "commitizen>=4.8.4",
 	"flake8",
 	"flake8-pyproject", # required to read the config from pyproject.toml
 	"pytest",
@@ -79,9 +80,6 @@ hatyan = "hatyan.cli:cli"
 [tool.setuptools.package-data]
 hatyan = ["data/*"]
 
-[tool.setuptools.dynamic]
-version = {attr = "hatyan.__version__"}
-
 [tool.pytest.ini_options]
 console_output_style = "count"
 testpaths = ["tests"]
@@ -95,6 +93,13 @@ markers = [
 	"unittest: mark a test as unittest. Used for testing single methods",
 	"systemtest: mark a test as systemtest. Used for testing at a higher level, verifying a given input returns the expected output",
 	"acceptance: mark a test as acceptance. Used for non-functional requirements and data that needs to be human-verified",
+]
+
+[tool.commitizen]
+version_provider = "pep621"
+tag_format = "v${version}"
+version_files = [
+    "CITATION.cff:version"
 ]
 
 [tool.flake8]
