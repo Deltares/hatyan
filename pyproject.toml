@@ -89,9 +89,6 @@ python_files = "test_*.py"
 addopts = "-v --tb=short --durations=0"
 filterwarnings = [
 	"error",
-	# silenced pandas.errors.Pandas4Warning, added in https://github.com/Deltares/hatyan/issues/475
-	# inferred_freq is used in one location and str/BaseOffset should not matter here. Can be removed when using pandas>=3.1
-	"ignore:A future version of pandas will return a BaseOffset object instead of a string from inferred_freq:DeprecationWarning",
 	"ignore::UserWarning",
 	]
 markers = [

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import datetime as dt
 import logging
+import warnings
 
 from hatyan.hatyan_core import get_const_list_hatyan, sort_const_list, robust_timedelta_sec
 from hatyan.hatyan_core import get_freqv0_generic, get_uf_generic
@@ -35,7 +36,19 @@ class MatrixConditionTooHigh(Exception):
 def restore_freq(times):
     # TODO: workaround to maintain the frequency dropped by tz_localize
     # https://github.com/pandas-dev/pandas/issues/36575
-    times.freq = times.inferred_freq
+    with warnings.catch_warnings():
+        # inferred_freq is used in one location and str/BaseOffset should not matter
+        # here. So pandas.errors.Pandas4Warning (inherits DeprecationWarning) filter
+        # was added in https://github.com/Deltares/hatyan/issues/475.
+        # TODO: Can be removed when using pandas>=3.1 only.
+        # could also be done with pd.set_option('future.infer_freq_returns_offset', True)
+        # but this option is not available for pandas<3.1
+        warnings.filterwarnings(
+            action="ignore",
+            message="A future version of pandas will return a BaseOffset object instead of a string from inferred_freq",
+            category=DeprecationWarning,
+        )
+        times.freq = times.inferred_freq
 
 
 class HatyanSettings:
