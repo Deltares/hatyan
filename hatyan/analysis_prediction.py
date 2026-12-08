@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import datetime as dt
 import logging
+import warnings
 
 from hatyan.hatyan_core import get_const_list_hatyan, sort_const_list, robust_timedelta_sec
 from hatyan.hatyan_core import get_freqv0_generic, get_uf_generic
@@ -30,6 +31,24 @@ class PydanticConfig:
 
 class MatrixConditionTooHigh(Exception):
     pass
+
+
+def restore_freq(times):
+    # TODO: workaround to maintain the frequency dropped by tz_localize
+    # https://github.com/pandas-dev/pandas/issues/36575
+    with warnings.catch_warnings():
+        # inferred_freq is used in one location and str/BaseOffset should not matter
+        # here. So pandas.errors.Pandas4Warning (inherits DeprecationWarning) filter
+        # was added in https://github.com/Deltares/hatyan/issues/475.
+        # TODO: Can be removed when using pandas>=3.1 only.
+        # could also be done with pd.set_option('future.infer_freq_returns_offset', True)
+        # but this option is not available for pandas<3.1
+        warnings.filterwarnings(
+            action="ignore",
+            message="A future version of pandas will return a BaseOffset object instead of a string from inferred_freq",
+            category=DeprecationWarning,
+        )
+        times.freq = times.inferred_freq
 
 
 class HatyanSettings:
@@ -468,10 +487,8 @@ def prediction_singleperiod(comp:pd.DataFrame, times:pd.DatetimeIndex, hatyan_se
     if tzone_convert:
         times = times.tz_convert(tzone_comp)
         times = times.tz_localize(None)
-        # TODO: workaround to maintain the frequency dropped by tz_localize
-        # https://github.com/pandas-dev/pandas/issues/36575
-        times.freq = times.inferred_freq
-    
+        restore_freq(times)
+
     logger.info(f'components used = {len(comp)}\n'
                 f'tstart = {times[0].strftime("%Y-%m-%d %H:%M:%S")}\n'
                 f'tstop = {times[-1].strftime("%Y-%m-%d %H:%M:%S")}\n'
@@ -523,9 +540,7 @@ def prediction_singleperiod(comp:pd.DataFrame, times:pd.DatetimeIndex, hatyan_se
     # add timezone to prediction: first interpret times as tzone of components, then convert to timezone of prediction
     if tzone_convert:
         ts_prediction_pd = ts_prediction_pd.tz_localize(tzone_comp)
-        # TODO: workaround to maintain the frequency dropped by tz_localize
-        # https://github.com/pandas-dev/pandas/issues/36575
-        ts_prediction_pd.index.freq = ts_prediction_pd.index.inferred_freq
+        restore_freq(ts_prediction_pd.index)
         ts_prediction_pd = ts_prediction_pd.tz_convert(tzone_pred)
     
     return ts_prediction_pd
@@ -619,9 +634,7 @@ def prediction(comp, times=None, timestep=None):
         tzone_pred = times.tz
         if tzone_pred is None and tzone_comp is not None:
             times = times.tz_localize(tzone_comp)
-            # TODO: workaround to maintain the frequency dropped by tz_localize
-            # https://github.com/pandas-dev/pandas/issues/36575
-            times.freq = times.inferred_freq
+            restore_freq(times)
             logger.warning("provided times are timezone-naive and provided components are "
                            "timezone-aware. The times are being interpreted as if they would "
                           f"have the same timezone as the components: {tzone_comp}")
