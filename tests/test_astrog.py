@@ -226,8 +226,9 @@ def test_astrog_culminations():
     
     datetimes = culminations_python.index
     assert datetimes.tz == dt.timezone.utc
-    assert datetimes[0] == pd.Timestamp('2020-01-01 04:44:14.732116514+0000')
-    assert datetimes[-1] == pd.Timestamp('2020-12-31 13:16:46.464269856+0000')
+    # rounded to ms since nanoseconds gave difference between pandas<3.1 and pandas>3.1
+    assert datetimes[0].round("ms") == pd.Timestamp('2020-01-01 04:44:14.732000+0000')
+    assert datetimes[-1].round("ms") == pd.Timestamp('2020-12-31 13:16:46.464000+0000')
 
     subset = culminations_python.iloc[:10]
     assert subset["type"].tolist() == [1, 2, 1, 2, 1, 2, 1, 2, 1, 2]
