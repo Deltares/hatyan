@@ -38,6 +38,8 @@ file_comp = os.path.join(dir_testdata,'predictie2019','HOEKVHLD_ana.txt')
 file_pngout = f'{station_name}_getijnummers_new.png'
 file_ncout_ts = f'{station_name}_ts.nc'
 file_ncout_nosidx = f'{station_name}_ext.nc'
+file_ncout_hw = f'{station_name}_ext_hw.nc'
+file_ncout_lw = f'{station_name}_ext_lw.nc'
 
 if analyse_ts_bool:
     # results in weird difference line in timeseries plot
@@ -70,8 +72,13 @@ ax2.plot(ts_ext_prediction_nos.index,ts_ext_prediction_nos['HWLWno'].diff(),'o')
 ax2.set_ylim(-1,2)
 fig.savefig(file_pngout.replace('.png','_nrs.png'))
 
+ts_ext_hw = ts_ext_prediction_nos.loc[ts_ext_prediction_nos["HWLWcode"]==1]
+ts_ext_lw = ts_ext_prediction_nos.loc[ts_ext_prediction_nos["HWLWcode"]==2]
+
 hatyan.write_netcdf(ts=ts_prediction, filename=file_ncout_ts)
 hatyan.write_netcdf(ts=ts_ext_prediction_nos, filename=file_ncout_nosidx)
+hatyan.write_netcdf(ts=ts_ext_hw, filename=file_ncout_hw)
+hatyan.write_netcdf(ts=ts_ext_lw, filename=file_ncout_lw)
 
 import xarray as xr
 ts = xr.open_dataset(file_ncout_ts)
