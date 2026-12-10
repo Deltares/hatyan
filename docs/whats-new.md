@@ -1,8 +1,11 @@
 # What's new
 
-## UNRELEASED 
+## UNRELEASED
 
-This version supports Python 3.11 and higher.
+
+## 2.15.0 (2026-12-08)
+
+This version supports Python 3.11 and higher. It also consists of several stability and security improvements.
 
 ### Fix
 - included timeseries statistics in error message [#459](https://github.com/Deltares/hatyan/pull/459)
